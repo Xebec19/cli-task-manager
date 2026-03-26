@@ -1,16 +1,14 @@
 /*
 Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
 	"os"
 
+	"github.com/Xebec19/cli-task-manager/internal"
 	"github.com/spf13/cobra"
 )
-
-
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
@@ -25,6 +23,8 @@ to quickly create a Cobra application.`,
 	// Uncomment the following line if your bare application
 	// has an action associated with it:
 	// Run: func(cmd *cobra.Command, args []string) { },
+	PersistentPreRun:  internal.LoadTasks,
+	PersistentPostRun: internal.SaveTasks,
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
@@ -46,6 +46,18 @@ func init() {
 	// Cobra also supports local flags, which will only run
 	// when this action is called directly.
 	rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+
+	// Persistent flags available to all commands
+	rootCmd.PersistentFlags().StringVar(&internal.TaskFile, "file", "", "task file (default is $HOME/.taskman.json)")
+
+	// Local flags for specific commands
+	addCmd.Flags().StringVarP(&internal.Priority, "priority", "p", "medium", "task priority (high, medium, low)")
+	listCmd.Flags().BoolVarP(&internal.ShowAll, "all", "a", false, "show completed tasks too")
+
+	// Add subcommands
+	rootCmd.AddCommand(addCmd, listCmd, completeCmd, deleteCmd)
+
+	// Setup configuration
+	internal.SetupConfig()
+
 }
-
-
